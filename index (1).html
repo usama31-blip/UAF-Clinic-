@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinic Booking</title>
+<style>
+:root{--bg:#eef2ef;--card:#fff;--ink:#14241c;--mute:#54665c;--green:#14663f;--gold:#f2b705;--warn:#a52a1a}
+body{background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,"Noto Nastaliq Urdu",sans-serif;display:flex;justify-content:center;padding-inline:16px}
+.phone{width:100%;max-width:360px;padding-block:12px}
+.row{font-size:16px}
+input{font:inherit;min-height:56px;border-radius:14px;border:2px solid var(--green);padding:0 14px;background:#fff;color:#14241c}
+.screen{background:var(--card);border-radius:24px;padding:16px;min-height:600px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:22px;margin:0;background:var(--green);color:#fff;padding:14px;border-radius:14px}
+button{font:inherit;min-height:56px;border-radius:14px;border:2px solid var(--green);background:var(--green);color:#fff;font-weight:600;cursor:pointer}
+button.alt{background:var(--card);color:var(--green)}
+button.row{background:var(--card);color:var(--ink);text-align:start;padding:10px 14px}
+button:active{transform:scale(.97);background:var(--gold);color:var(--ink)}
+.big{font-size:52px;font-weight:800;color:var(--green);margin:0}
+.box{border:2px solid #d5ded8;border-radius:14px;padding:12px}
+.mute{color:var(--mute);margin:0;font-size:16px}.end{margin-top:auto;display:grid;gap:10px}
+.err{border-color:var(--warn);color:var(--warn)}
+svg{width:100%;background:#e3ece6;border-radius:14px}
+</style>
+<div class="phone"><div class="screen" id="s"></div></div>
+<script>
+const D={'Heart doctor':['Rs 2,000',1,['Mon 9:00 AM','Wed 11:00 AM','Fri 2:00 PM']],'Eye doctor':['Rs 1,500',2,['Tue 9:30 AM','Thu 12:00 PM','Fri 3:00 PM']],'Brain doctor (general)':['Rs 1,500',3,['Wed 2:00 PM','Mon 11:00 AM','Thu 4:00 PM']],'Stomach doctor (general)':['Rs 1,000',4,['Thu 10:00 AM','Mon 1:00 PM','Tue 3:30 PM']],'Skin doctor (general)':['Rs 1,000',5,['Fri 11:00 AM','Tue 2:00 PM','Wed 4:00 PM']]};
+let cur='home',pat='',doc='Heart doctor',time='Mon 9:00 AM',ur=false,change=false,full=true,list={},msg=false;
+const U={'Clinic Booking':'کلینک بکنگ','Monday to Friday · 9 AM to 5 PM':'پیر تا جمعہ · صبح 9 سے شام 5','What do you want to do?':'آپ کیا کرنا چاہتے ہیں؟','Book appointment':'وقت لیں','Appointments':'طے شدہ وقت','Who is the patient?':'مریض کون ہے؟','Choose a doctor':'ڈاکٹر چنیں','Heart doctor':'دل کا ڈاکٹر','Eye doctor':'آنکھوں کا ڈاکٹر','Brain doctor (general)':'دماغ کا ڈاکٹر (جنرل)','Stomach doctor (general)':'معدے کا ڈاکٹر (جنرل)','Skin doctor (general)':'جلد کا ڈاکٹر (جنرل)','Choose a time':'وقت چنیں','Check and confirm':'دیکھیں اور پکا کریں','Confirm':'پکا کریں','Booked':'وقت مل گیا','Done':'ٹھیک ہے','Appointment':'ملاقات','Change time':'وقت بدلیں','Cancel appointment':'وقت منسوخ کریں','Cancel this appointment?':'کیا وقت منسوخ کریں؟','Yes, cancel':'ہاں، منسوخ کریں','No, keep it':'نہیں، رہنے دیں','No appointment yet':'ابھی کوئی وقت نہیں','That time was just taken':'یہ وقت ابھی کسی اور نے لے لیا','Please choose another time.':'کوئی اور وقت چنیں۔','Choose another time':'دوسرا وقت چنیں','Back':'واپس','Loading...':'انتظار کریں...','Sample data for this prototype':'یہ صرف نمونے کی معلومات ہیں'};
+U['This replaces the old appointment']='یہ پرانے وقت کی جگہ لے گا';
+Object.assign(U,{'Write patient name':'مریض کا نام لکھیں','Patient name':'مریض کا نام','Next':'آگے','Please write the name first.':'پہلے نام لکھیں۔'});
+const days={Mon:'پیر',Tue:'منگل',Wed:'بدھ',Thu:'جمعرات',Fri:'جمعہ'};
+const t=x=>ur?U[x]||(days[x.slice(0,3)]?days[x.slice(0,3)]+x.slice(3):x):x;
+const b=(l,a,c='')=>`<button class="${c}" onclick="${a}">${l}</button>`;
+function go(n){cur=n;draw()}
+function load(n){document.getElementById('s').innerHTML=`<p class="box">⏳ ${t('Loading...')}</p>`;setTimeout(()=>go(n),400)}
+function pick(x){time=x;if(x==D[doc][2][1]&&full){full=false;load('taken')}else load('confirm')}
+function card(n,d,w){return `<p class="box">👤 <b>${n}</b><br>👨‍⚕️ ${t(d)}<br>🕒 ${t(w)}<br>📍 UAF Clinic, Room ${D[d][1]}<br>💵 ${D[d][0]}</p>`}
+function next(){pat=document.getElementById('nm').value.replace(/[<>"'`&\\]/g,'').trim();msg=!pat;go(pat?'doctors':'patients')}
+function draw(){
+const H=x=>`<h1>${t(x)}</h1>`,back=n=>b('← '+t('Back'),`go('${n}')`,'alt'),a=list[pat];
+const V={
+home:()=>H('Clinic Booking')+`<p class="box">🏥 <b>UAF Clinic</b><br>${t('Monday to Friday · 9 AM to 5 PM')}</p><p>${t('What do you want to do?')}</p>`+b('📅 '+t('Book appointment'),"change=false;pat='';msg=false;go('patients')")+b('📋 '+t('Appointments'),"go('list')",'alt')+`<p class="mute">${t('Sample data for this prototype')}</p><div class="end">${b(ur?'English':'اردو',"ur=!ur;draw()",'alt')}</div>`,
+patients:()=>H('Who is the patient?')+`<label for="nm">${t('Write patient name')}</label><input id="nm" maxlength="30" autocomplete="off" value="${pat}" placeholder="${t('Patient name')}">`+(msg?`<p class="box err">⚠ ${t('Please write the name first.')}</p>`:'')+b(t('Next'),'next()')+`<div class="end">${back('home')}</div>`,
+doctors:()=>H('Choose a doctor')+Object.keys(D).map(n=>b(`<b>${t(n)}</b><br><small>${D[n][0]} · Room ${D[n][1]}</small>`,`doc='${n}';load('times')`,'row')).join('')+`<div class="end">${back('patients')}</div>`,
+times:()=>H('Choose a time')+`<p>👤 <b>${pat}</b><br>${t(doc)}</p>`+D[doc][2].map(x=>b('🕒 '+t(x),`pick('${x}')`,'row')).join('')+`<div class="end">${back(change?'detail':'doctors')}</div>`,
+taken:()=>H('Choose a time')+`<p class="box err">⚠ ${t(time)}: ${t('That time was just taken')}. ${t('Please choose another time.')}</p>`+D[doc][2].filter(x=>x!=time).map(x=>b('🕒 '+t(x),`pick('${x}')`,'row')).join('')+`<div class="end">${back('doctors')}</div>`,
+confirm:()=>H('Check and confirm')+card(pat,doc,time)+(a?`<p class="box err">⚠ ${t('This replaces the old appointment')}: ${t(a.doc)}, ${t(a.time)}</p>`:'')+b('✔ '+t('Confirm'),"list[pat]={doc,time};load('booked')")+`<div class="end">${back('times')}</div>`,
+booked:()=>H('Booked')+`<p class="big">✅</p>`+card(pat,doc,time)+`<div class="end">${b(t('Appointments'),"go('list')",'alt')}${b(t('Done'),"go('home')")}</div>`,
+list:()=>H('Appointments')+(Object.keys(list).length?Object.entries(list).map(([n,v])=>b(`<b>${n}</b><br><small>${t(v.doc)} · ${t(v.time)}</small>`,`pat='${n}';go('detail')`,'row')).join(''):`<p class="box">${t('No appointment yet')}</p>`+b(t('Book appointment'),"change=false;pat='';go('patients')"))+`<div class="end">${back('home')}</div>`,
+detail:()=>H('Appointment')+card(pat,a.doc,a.time)+b('🔁 '+t('Change time'),"change=true;doc=list[pat].doc;go('times')")+b('✖ '+t('Cancel appointment'),"go('cancel')",'alt')+`<div class="end">${back('list')}</div>`,
+cancel:()=>H('Cancel this appointment?')+card(pat,a.doc,a.time)+b(t('No, keep it'),"go('detail')")+b(t('Yes, cancel'),"delete list[pat];load('list')",'alt')};
+const s=document.getElementById('s');s.dir=ur?'rtl':'ltr';s.innerHTML=V[cur]()}
+draw();
+</script>
